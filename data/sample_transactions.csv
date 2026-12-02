@@ -7,3 +7,5 @@ T5,04/09/2026,expense,transport,12,EUR
 T6,2026-09-05,expense,pizza,8,EUR
 T7,2026-09-06,expense,transport,,EUR
 T3,2026-09-07,expense,food,5,EUR
+T8, 2026-09-08,expense,Food,5,EUR
+T9,2026-09-09,expense,food,5,EURO

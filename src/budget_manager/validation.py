@@ -1,4 +1,5 @@
 import datetime
+import math
 from budget_manager.models import VALID_CATEGORIES, VALID_KINDS
 
 REQUIRED = ["id", "date", "kind", "category", "amount", "currency"]
@@ -10,6 +11,8 @@ def parse_amount(text: str) -> float:
         amount=float(text.strip())
     except ValueError:
         raise ValueError(f"amount must be a number, got {text}")
+    if not math.isfinite(amount):
+        raise ValueError(f"amount must be a finite number, got {text}")
     if amount<=0:
         raise ValueError(f"amount must be >0, got {amount}")
     return amount

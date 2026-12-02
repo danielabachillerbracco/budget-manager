@@ -5,7 +5,7 @@ def balance(transactions: list[Transaction]) -> float:
     return sum(t.signed_amount for t in transactions)
 
 def total_by_category(transactions: list[Transaction]) -> dict[str, float]:
-    """Return expenses and income by category"""
+    """Return expenses by category"""
     totals: dict[str, float] = {}
     for t in transactions:
         if t.kind=="expense":
@@ -17,7 +17,7 @@ def filter_by_kind(transactions: list[Transaction], kind:str) -> list[Transactio
     return [t for t in transactions if t.kind ==kind]
 
 def filter_by_month(transactions: list[Transaction], month:int) -> list[Transaction]:
-    """Return only the transactions of one date in their original order"""
+    """Return only the transactions of one month in their original order"""
     return [t for t in transactions if t.date.month == month]
 
 def sorted_by_date (transactions: list[Transaction]) -> list[Transaction]:
@@ -33,6 +33,12 @@ def total_expense(transactions: list[Transaction]) -> float:
     return sum(t.amount for t in transactions if t.kind=="expense" )
 
 def summary (transactions: list[Transaction])-> dict[str, float]:
+    """Return total income, total expenses and the balance.
+
+    Returns:
+        A dict like {'income': 1000, 'expenses': 58.5, 'balance': 941.5}.
+        An empty list gives all zeros.
+    """
     return{
         "income": total_income(transactions),
         "expenses": total_expense(transactions),

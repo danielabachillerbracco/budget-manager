@@ -1,4 +1,5 @@
 import datetime
+import math
 #constants
 VALID_KINDS={"expense","income"}
 VALID_CATEGORIES={"rent", "food", "transport", "salary", "medicines"}
@@ -13,6 +14,8 @@ class Transaction:
             raise ValueError(f"kind must be one of: {sorted(VALID_KINDS)}, got {kind}")
         if category not in VALID_CATEGORIES:
             raise ValueError(f"category must be one of: {sorted(VALID_CATEGORIES)}, got {category}")
+        if not math.isfinite(amount):
+            raise ValueError(f"amount must be a finite number, got {amount}")
         if amount<=0:
             raise ValueError (f"amount must be >0, got {amount}")
         if len(currency)!=3:
