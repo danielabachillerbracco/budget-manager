@@ -9,11 +9,22 @@ uv sync
 ```
 
 ## Run
+
+Interactive menu:
 ```bash
 uv run budget-manager
 ```
 
+Or one command at a time (each `add` is saved immediately):
+```bash
+uv run budget-manager add 2026-09-03 expense food 18.50
+uv run budget-manager list
+uv run budget-manager report
+uv run budget-manager --help
+```
+
 Run it from inside the `budget-manager` folder: transactions are saved to `data/transactions.csv`.
+In the menu, changes are only written to disk with option 4; quitting with unsaved changes asks whether to save first.
 
 
 ## Example: adding a transaction
@@ -52,7 +63,7 @@ Each file has one responsibility:
 
 | File | Responsibility |
 | --- | --- |
-| `cli.py` | Interactive menu: reads user input and shows results. No calculations, no file access. |
+| `cli.py` | User interface: an interactive menu and `add` / `list` / `report` subcommands (argparse). No calculations, no file access. |
 | `validation.py` | Turns raw text into clean values (amount, date, kind, category) or raises a clear `ValueError`. Also checks CSV rows. |
 | `models.py` | `Transaction` (refuses invalid data when created) and `Budget` (holds transactions, refuses duplicate IDs). |
 | `services.py` | Business logic: balance, totals, totals per category, filters, sorting. Pure functions, no input or output. |
@@ -98,13 +109,15 @@ uv run pytest -v
 ```
 Output:
 ```text
-collected 3 items                                                                                                        
+collected 5 items                                                  
 
-tests/test_budget.py::test_balance_of_one_income_two_expenses PASSED                                               [ 33%]
-tests/test_budget.py::test_zero_amount_is_rejected PASSED                                                          [ 66%]
-tests/test_budget.py::test_broken_row_is_reported_and_good_rows_load PASSED                                        [100%]
+tests/test_budget.py::test_balance_of_one_income_two_expenses PASSED [ 20%]
+tests/test_budget.py::test_zero_amount_is_rejected PASSED    [ 40%]
+tests/test_budget.py::test_broken_row_is_reported_and_good_rows_load PASSED [ 60%]
+tests/test_budget.py::test_non_finite_amounts_are_rejected PASSED [80%]
+tests/test_budget.py::test_save_then_load_gives_same_transactions PASSED [100%]
 
-=================================================== 3 passed in 0.02s ====================================================
+======================== 5 passed in 0.01s  =================================================
 ```
 ## Known limitations
 - One wrong answer while adding cancels that transaction; the user starts again from the menu (no retries).
@@ -113,3 +126,4 @@ tests/test_budget.py::test_broken_row_is_reported_and_good_rows_load PASSED     
 - Amounts are stored in one currency (EUR by default); there is no currency conversion.
 - Transactions can't be edited or deleted yet.
 - The program must be run from the `budget-manager` folder (the data path is relative).
+- Amounts must be finite numbers greater than 0 (`nan` and `inf` are rejected).
