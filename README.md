@@ -2,7 +2,7 @@
 A small money diary used in the terminal. 
 
 ## Setup
-Requires-python = ">=3.12" and [uv](https://docs.astral.sh/uv/).
+Requirements: Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 ```bash
 cd budget-manager
 uv sync
@@ -126,4 +126,3 @@ tests/test_budget.py::test_save_then_load_gives_same_transactions PASSED [100%]
 - Amounts are stored in one currency (EUR by default); there is no currency conversion.
 - Transactions can't be edited or deleted yet.
 - The program must be run from the `budget-manager` folder (the data path is relative).
-- Amounts must be finite numbers greater than 0 (`nan` and `inf` are rejected).
