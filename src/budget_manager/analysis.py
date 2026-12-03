@@ -98,3 +98,24 @@ def monthly_summary(valid: pd.DataFrame) -> pd.DataFrame:
     table["balance"] = table["income"] - table["expenses"]
     table.columns.name = None
     return table.round(2).reset_index()
+
+
+def expenses_ranking(valid: pd.DataFrame) -> pd.DataFrame:
+    """Total expenses per category, highest first, separately for each currency."""
+    expenses = valid.loc[valid["kind"] == "expense"]
+    ranking = (expenses.groupby(["currency", "category"], as_index=False).agg(total_expenses=("amount", "sum")))
+    ranking["total_expenses"] = ranking["total_expenses"].round(2)
+    return ranking.sort_values(["currency", "total_expenses"], ascending=[True, False], ignore_index=True)
+
+
+def category_share(valid: pd.DataFrame) -> pd.DataFrame:
+    """Add each category's share of its currency's total expenses (N/A if that total is 0)."""
+    ranking = expenses_ranking(valid)
+    no_expenses = sorted(set(valid["currency"]) - set(ranking["currency"]))
+    if no_expenses:
+        empty_rows = pd.DataFrame({"currency": no_expenses, "category": "(none)", "total_expenses": 0.0})
+        ranking = pd.concat([ranking, empty_rows], ignore_index=True)
+    denominator = ranking.groupby("currency")["total_expenses"].transform("sum")
+    share = (100 * ranking["total_expenses"] / denominator).round(1).astype(str)    
+    ranking["share_pct"] =share.where(denominator > 0, "N/A")    
+    return ranking
