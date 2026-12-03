@@ -1,0 +1,11 @@
+id,date,kind,category,amount,currency
+T1,2026-09-01,income,salary,1500.00,EUR
+T2,2026-13-01,expense,rent,700.00,EUR
+T3,2026-09-03,expense,food,-5,EUR
+T4,2026-09-04,expense,pizza,8.00,EUR
+T1,2026-09-05,expense,food,10.00,EUR
+T6,2026-09-06,gift,food,10.00,EUR
+T7,2026-09-07,expense,food,abc,EUR
+T8,2026-09-08,expense,food,inf,EUR
+T9,2026-09-09,expense,food,5.00,EURO
+,2026-09-10,expense,food,5.00,EUR
