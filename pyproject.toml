@@ -7,7 +7,10 @@ authors = [
     { name = "danielabachillerbracco", email = "daniela.s.work.001@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+]
 
 [project.scripts]
 budget-manager = "budget_manager.cli:main"
