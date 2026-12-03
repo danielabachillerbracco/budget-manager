@@ -18,12 +18,16 @@ def load_transactions(path: Path) -> pd.DataFrame:
         ValueError: If the CSV file does not contain the required columns.
         ValueError: If the CSV file is empty.
         ValueError: If the CSV file has a header but no data rows."""
-    if not path.exists():
+    if not path.is_file():
         raise FileNotFoundError(f"file not found: {path}")
     try:
         df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")    
     except pd.errors.EmptyDataError:
         raise ValueError(f"the file is empty: {path}")
+    except pd.errors.ParserError as e:
+        raise ValueError(f"a row has more values than the header (check for an extra comma): {str(e).strip()}")
+    if not isinstance(df.index, pd.RangeIndex):
+        raise ValueError("a row has more values than the header (check for an extra comma)")
     missing_columns = [col for col in REQUIRED_COLUMNS if col not in df.columns]
     if missing_columns:
         raise ValueError(f"missing columns: {', '.join(missing_columns)}")
@@ -124,7 +128,7 @@ def category_share(valid: pd.DataFrame) -> pd.DataFrame:
 
 def filter_transactions(valid: pd.DataFrame, month: str | None = None, category: str | None = None) -> pd.DataFrame:
     """Keep only the rows of one year-month and/or one category."""
-    if month is not None and not re.fullmatch(r"\d{4}-\d{2}", month):
+    if month is not None and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
         raise ValueError(f"month must be YYYY-MM, got {month}")
     mask = pd.Series(True, index=valid.index)
     if month is not None:

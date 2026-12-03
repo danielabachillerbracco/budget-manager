@@ -34,6 +34,7 @@ I used Claude (Anthropic) again as a tutor. I wrote the code myself; Claude gave
 - **Sample data:** Claude wrote `data/sample_valid.csv` and `data/sample_invalid.csv`, which I used to test every function.
 - **Correcting my errors:** I wrote all the functions in `analysis.py`, the `analyse` / `filter` / `export` commands in `cli.py`, and `tests/test_analysis.py`. Claude reviewed each version, ran it and explained my errors (indentation, typos, wrong names, wrong column names), and I corrected them. For `run_analysis` and the parser lines in `cli.py`, and for tests 4 and 5, it gave me the corrected code.
 - **Documentation:** Claude drafted the Release 2 parts of `README.md` and `DESIGN.md` from my real outputs and my decisions. I checked them against my program.
+- **Final review:** Claude tested my program with badly formed files and found four inputs that crashed it or were accepted wrongly (an extra comma in a row, a folder as input, `--out` pointing to a file, month 13). It gave me the fixes, and I applied and tested them. 
 
 ### Two concrete checks
 

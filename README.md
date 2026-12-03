@@ -129,6 +129,7 @@ uv run budget-manager export data/sample_valid.csv --out my_reports
 | `export FILE [--out FOLDER]` | Writes `monthly_summary.csv` and `expenses_ranking.csv` into `reports/` (or into `FOLDER`). |
 
 Invalid rows are always listed first (on stderr) with their line number and reason, and are not used in any report. If no row is valid, the command stops with an error.
+A file that can't be read as a table (for example a row with an extra comma, like `1,000.00`) stops with a clear error instead of being analysed.
 
 ### Rules
 

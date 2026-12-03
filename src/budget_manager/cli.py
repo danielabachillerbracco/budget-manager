@@ -154,7 +154,7 @@ def run_analysis(args: argparse.Namespace) -> int:
         elif args.command == "export":
             for path in export_reports(valid, args.out, args.file):
                 print(f"wrote {path}")
-    except (FileNotFoundError, ValueError) as e:
+    except (OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0
