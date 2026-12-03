@@ -119,3 +119,15 @@ def category_share(valid: pd.DataFrame) -> pd.DataFrame:
     share = (100 * ranking["total_expenses"] / denominator).round(1).astype(str)    
     ranking["share_pct"] =share.where(denominator > 0, "N/A")    
     return ranking
+
+
+def filter_transactions(valid: pd.DataFrame, month: str | None = None, category: str | None = None) -> pd.DataFrame:
+    """Keep only the rows of one year-month and/or one category."""
+    if month is not None and not re.fullmatch(r"\d{4}-\d{2}", month):
+        raise ValueError(f"month must be YYYY-MM, got {month}")
+    mask = pd.Series(True, index=valid.index)
+    if month is not None:
+        mask &= valid["date"].dt.to_period("M").astype(str) == month
+    if category is not None:
+        mask &= valid["category"] == category.strip().lower()
+    return valid.loc[mask].reset_index(drop=True)
