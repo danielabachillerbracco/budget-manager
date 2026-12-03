@@ -132,7 +132,7 @@ def run_add(budget: Budget, args: argparse.Namespace) -> int:
     return 0
 
 
-def run_analysis (args: argparse.Namespace) ->int:
+def run_analysis(args: argparse.Namespace) -> int:
     try:
         valid, invalid = split_valid_invalid(load_transactions(args.file))
         if not invalid.empty:
