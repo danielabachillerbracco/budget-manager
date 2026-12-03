@@ -75,3 +75,16 @@ def split_valid_invalid(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         "id": ids, "date": dates, "kind": kinds, "category": categories, "amount": amounts, "currency": currencies
     }).loc[~is_invalid].reset_index(drop=True)
     return valid, invalid.reset_index(drop=True)
+
+
+def overview(valid: pd.DataFrame) -> pd.DataFrame:
+    """One row per currency: number of transactions, income, expenses, balance."""
+    totals = valid.pivot_table(index="currency", columns="kind", values="amount", aggfunc="sum", fill_value=0)
+    totals = totals.reindex(columns=["income", "expense"], fill_value=0)
+    result = pd.DataFrame({
+        "transactions": valid.groupby("currency").size(),
+        "income": totals["income"],
+        "expense": totals["expense"],
+    })
+    result["balance"] = result["income"] - result["expense"]
+    return result.round(2).reset_index()
