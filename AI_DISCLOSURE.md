@@ -39,16 +39,16 @@ I used Claude (Anthropic) again as a tutor. I wrote the code myself; Claude gave
 
 **Check 1: the date format check**
 
-- *Input:* a row with the date `2026-9-1`, with the 4-2-2 digit pattern (`fullmatch`) removed from the date check.
+- *Input:* the date `2026-9-1`, checked first with pandas alone (`pd.to_datetime(..., format="%Y-%m-%d", errors="coerce")`, without the 4-2-2 digit pattern), then with my `split_valid_invalid`.
 - *Expected:* the row is invalid, because the date is not written as `YYYY-MM-DD`.
-- *Actual:* the row was accepted as valid. pandas' `to_datetime` with `format="%Y-%m-%d"` still accepts `2026-9-1`.
+- *Actual:* pandas alone accepted it as a valid date (`2026-09-01`): `to_datetime` with `format="%Y-%m-%d"` still accepts `2026-9-1`.
 - *Correction:* I kept the `fullmatch(r"\d{4}-\d{2}-\d{2}")` check together with `to_datetime`, so the row is rejected with `date must be YYYY-MM-DD`.
 
 **Check 2: N/A for a currency with no expenses**
 
-- *Input:* a file where EUR has two expenses (rent 30.00, food 10.00) and USD only has income (salary 300.00), with the `(none)` rows removed from `category_share`.
+- *Input:* a file where EUR has two expenses (rent 30.00, food 10.00) and USD only has income (salary 300.00), checked with `expenses_ranking` (no `(none)` rows) and then with `category_share`.
 - *Expected:* a USD row with `share_pct` = `N/A`.
-- *Actual:* USD disappeared from the report, so nobody could see that its percentage cannot be computed.
+- *Actual:* in `expenses_ranking`, USD disappeared from the report, so nobody could see that its percentage cannot be computed.
 - *Correction:* `category_share` adds a `(none)` row with 0.0 for each currency without expenses, and `where(denominator > 0, "N/A")` turns its share into `N/A`. The boundary test `test_share_is_na_when_a_currency_has_no_expenses` checks this.
 
 ### In my own words

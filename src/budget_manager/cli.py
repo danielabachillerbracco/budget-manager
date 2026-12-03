@@ -8,6 +8,7 @@ from budget_manager.storage import DEFAULT_FILE, load, save
 from budget_manager.validation import parse_amount, parse_category, parse_date, parse_kind
 from budget_manager.analysis import (category_share, export_reports, filter_transactions, load_transactions, monthly_summary, overview, split_valid_invalid)
 
+
 def next_id(budget: Budget) -> str:
     """Return the first free id of the form T1, T2, T3..."""
     used_ids = {t.id for t in budget.all()}
@@ -104,7 +105,7 @@ def build_parser() -> argparse.ArgumentParser:
     
     analyse = subcommands.add_parser("analyse", help="check a file and print all reports")
     analyse.add_argument("file", type=Path)
-    filt = subcommands.add_parser("filter", help="show valid expenses for a month and/or category")
+    filt = subcommands.add_parser("filter", help="show valid rows for a month and/or category")
     filt.add_argument("file", type=Path)
     filt.add_argument("--month", help="YYYY-MM")
     filt.add_argument("--category")
@@ -131,7 +132,7 @@ def run_add(budget: Budget, args: argparse.Namespace) -> int:
     return 0
 
 
-def run_analysis (args) ->int:
+def run_analysis (args: argparse.Namespace) ->int:
     try:
         valid, invalid = split_valid_invalid(load_transactions(args.file))
         if not invalid.empty:
@@ -145,7 +146,11 @@ def run_analysis (args) ->int:
             print(monthly_summary(valid).to_string(index=False))
             print(category_share(valid).to_string(index=False))
         elif args.command == "filter":
-            print(filter_transactions(valid, args.month, args.category).to_string(index=False))
+            result = filter_transactions(valid, args.month, args.category)
+            if result.empty:
+                print("no valid transactions match this filter")
+            else:
+                print(result.to_string(index=False))
         elif args.command == "export":
             for path in export_reports(valid, args.out, args.file):
                 print(f"wrote {path}")

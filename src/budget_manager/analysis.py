@@ -4,7 +4,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from pandas.plotting import table
 
 from budget_manager.models import VALID_CATEGORIES, VALID_KINDS
 
@@ -89,6 +88,7 @@ def overview(valid: pd.DataFrame) -> pd.DataFrame:
     })
     result["balance"] = result["income"] - result["expenses"]
     return result.round(2).reset_index()
+
 
 def monthly_summary(valid: pd.DataFrame) -> pd.DataFrame:
     """One row per currency and year-month: currency, month, income, expenses, balance."""
