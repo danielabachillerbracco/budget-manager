@@ -11,7 +11,7 @@ REQUIRED_COLUMNS = ["id", "date", "kind", "category", "amount", "currency"]
 
 
 def load_transactions(path: Path) -> pd.DataFrame:
-    """Read the CSV as text and check if can be analysed.
+    """Read the CSV as text and check it can be analysed.
     
     Raises:
         FileNotFoundError: If the file does not exist.
@@ -21,7 +21,7 @@ def load_transactions(path: Path) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(f"file not found: {path}")
     try:
-        df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")        
+        df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")    
     except pd.errors.EmptyDataError:
         raise ValueError(f"the file is empty: {path}")
     missing_columns = [col for col in REQUIRED_COLUMNS if col not in df.columns]
@@ -30,3 +30,48 @@ def load_transactions(path: Path) -> pd.DataFrame:
     if df.empty:
         raise ValueError(f"the file has a header but no rows: {path}")
     return df
+
+
+def split_valid_invalid(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return (valid rows with proper types, invalid rows with a reason).
+    
+    The original table is never changed, we work on a copy.
+    """
+    df = raw.copy()
+    df["row"] = df.index + 2 # Add a row number for reporting
+    df["reason"] = ""
+    
+    def flag(mask: pd.Series, message: str) -> None:
+        df.loc[mask, "reason"] = df.loc[mask, "reason"] + message + "; "
+        
+    ids = df["id"].str.strip()
+    flag(ids == "", "missing id")
+    
+    date_text = df["date"].str.strip()
+    dates = pd.to_datetime(date_text, format="%Y-%m-%d", errors="coerce")
+    flag(dates.isna() | ~date_text.str.fullmatch(r"\d{4}-\d{2}-\d{2}"), "date must be YYYY-MM-DD")
+    
+    kinds = df["kind"].str.strip().str.lower()
+    flag(~kinds.isin(VALID_KINDS), f"kind must be one of {', '.join(sorted(VALID_KINDS))}")
+        
+    categories = df["category"].str.strip().str.lower()
+    flag(~categories.isin(VALID_CATEGORIES), f"category must be one of {', '.join(sorted(VALID_CATEGORIES))}")
+        
+    amounts = pd.to_numeric(df["amount"].str.strip(), errors="coerce")
+    bad_amount = amounts.isna() | ~np.isfinite(amounts) | (amounts <= 0)
+    flag(bad_amount, "amount must be a finite number greater than 0")
+    
+    currencies = df["currency"].str.strip().str.upper()
+    flag(~currencies.str.fullmatch(r"[A-Z]{3}"), "currency must be a 3-letter code")
+    
+    duplicated = ids.duplicated(keep=False) & (ids != "")
+    flag(duplicated, "duplicate id")
+    
+    is_invalid = df["reason"] != ""
+    invalid = df.loc[is_invalid, ["row"] + REQUIRED_COLUMNS + ["reason"]].copy()
+    invalid["reason"] = invalid["reason"].str.removesuffix("; ")
+    
+    valid = pd.DataFrame({
+        "id": ids, "date": dates, "kind": kinds, "category": categories, "amount": amounts, "currency": currencies
+    }).loc[~is_invalid].reset_index(drop=True)
+    return valid, invalid.reset_index(drop=True)
