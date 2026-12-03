@@ -85,15 +85,16 @@ def overview(valid: pd.DataFrame) -> pd.DataFrame:
     result = pd.DataFrame({
         "transactions": valid.groupby("currency").size(),
         "income": totals["income"],
-        "expense": totals["expense"],
+        "expenses": totals["expense"],
     })
-    result["balance"] = result["income"] - result["expense"]
+    result["balance"] = result["income"] - result["expenses"]
     return result.round(2).reset_index()
 
 def monthly_summary(valid: pd.DataFrame) -> pd.DataFrame:
-    """One row per currency and year-month: currency, month, income, expense, balance."""
+    """One row per currency and year-month: currency, month, income, expenses, balance."""
     data = valid.assign(month=valid["date"].dt.to_period("M").astype(str))
     table = data.pivot_table(index=["currency", "month"], columns ="kind", values="amount", aggfunc="sum", fill_value=0)
+    table = table.reindex(columns=["income", "expense"], fill_value=0)
     table = table.rename(columns={"expense": "expenses"})
     table["balance"] = table["income"] - table["expenses"]
     table.columns.name = None
@@ -131,3 +132,19 @@ def filter_transactions(valid: pd.DataFrame, month: str | None = None, category:
     if category is not None:
         mask &= valid["category"] == category.strip().lower()
     return valid.loc[mask].reset_index(drop=True)
+
+
+def export_reports(valid: pd.DataFrame, out_dir: Path, source: Path) -> list[Path]:
+    """Write the monthly summary and the expenses ranking as CSV. Never overwrite the input."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    targets = {
+        out_dir / "monthly_summary.csv": monthly_summary(valid),
+        out_dir / "expenses_ranking.csv": category_share(valid),
+    }
+    for path in targets:
+        if path.resolve() == source.resolve():
+            raise ValueError(f"refusing to overwrite the input file: {source}")
+    for path, table in targets.items():
+        table.to_csv(path, index=False, encoding="utf-8")
+    return list(targets)
+
